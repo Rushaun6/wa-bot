@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Group Dashboard</title>
+<style>
+:root{--bg:#0d0b14;--card:#171322;--line:#2a2340;--text:#ece8f7;--muted:#9a93b3;--p:#8b5cf6;--p2:#a78bfa;--bad:#f87171;--ok:#4ade80;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:13px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.muted{color:var(--muted);font-size:14px}
+label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#100d1a;color:var(--text);font-size:16px}
+input:focus,select:focus{outline:2px solid var(--p);border-color:transparent}
+button{cursor:pointer;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:600;background:var(--p);color:#fff;width:100%;margin-top:18px}
+button:disabled{opacity:.6}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text);width:auto;margin:0;padding:8px 12px;font-size:14px}
+button.sm{width:auto;margin:0;padding:8px 12px;font-size:14px;white-space:nowrap}
+button.on{background:#2a1f4d;color:var(--p2);border:1px solid var(--p)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#2a1f4d;color:var(--p2);font-size:12px;font-weight:600;margin-right:6px}
+.big{font-size:34px;font-weight:700;color:var(--p2)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--bad)}
+.chips{display:flex;gap:8px;margin:6px 0 10px}
+.chip{width:auto;margin:0;padding:6px 14px;font-size:14px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px}
+.chip.active{border-color:var(--p);color:var(--p2);background:#1d1633}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row strong{word-break:break-word}
+.code{font-size:30px;font-weight:700;letter-spacing:.12em;color:var(--p2);margin:8px 0}
+.pickers{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:14px}
+.pickers select{padding:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.stat{background:#100d1a;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .n{font-size:24px;font-weight:700;color:var(--p2);line-height:1.2}
+.stat .l{font-size:12px;color:var(--muted)}
+.chart{margin:4px 0 2px}
+.chart svg{display:block;width:100%;height:auto}
+.sub{font-size:15px;font-weight:600;margin:18px 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login" hidden>
+    <div class="card" style="margin-top:12vh">
+      <h1>Group Dashboard</h1>
+      <p class="muted">Private. Authorized admins only.</p>
+      <form id="form">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="pw">Password</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button id="go" type="submit">Sign in</button>
+        <div class="err" id="msg" role="alert"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="top">
+      <div><strong id="who"></strong> <span class="badge" id="role"></span></div>
+      <button class="ghost" id="out" type="button">Sign out</button>
+    </div>
+
+    <div class="card" id="pairCard" hidden>
+      <h2>Link WhatsApp</h2>
+      <div class="muted">On your phone: WhatsApp → Settings → Linked devices → Link a device → "Link with phone number instead", then enter:</div>
+      <div class="code" id="pairCode"></div>
+      <div class="muted">The code expires in a minute or two. Refresh this page for a new one.</div>
+    </div>
+
+    <div class="card">
+      <h2>Insights</h2>
+      <div class="pickers">
+        <select id="selGroup" aria-label="Group"></select>
+        <select id="selRange" aria-label="Time range">
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+        </select>
+      </div>
+      <div id="insightsEmpty" class="muted" hidden>Switch on a group below to start seeing insights.</div>
+      <div id="insights">
+        <div class="stats">
+          <div class="stat"><div class="n" id="stMembers">–</div><div class="l">Members now</div></div>
+          <div class="stat"><div class="n" id="stActive">–</div><div class="l" id="stActiveL">Posted in last 7 days</div></div>
+          <div class="stat"><div class="n" id="stMsgs">–</div><div class="l" id="stMsgsL">Messages</div></div>
+          <div class="stat"><div class="n" id="stJoin">–</div><div class="l">Joined / left (seen)</div></div>
+        </div>
+        <div class="muted" id="trackNote"></div>
+        <div class="sub">Member growth</div>
+        <div class="muted" id="growthNote"></div>
+        <div class="chart" id="chGrowth"></div>
+        <div class="sub">Messages per day</div>
+        <div class="chart" id="chDaily"></div>
+        <div class="sub">Busiest hours</div>
+        <div class="muted" id="hourNote"></div>
+        <div class="chart" id="chHourly"></div>
+        <div class="muted">Times are in your local time. Counts include only what the bot has seen since tracking began.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tracked groups</h2>
+      <div class="big" id="trackedCount">–</div>
+      <div class="muted" id="totalCount"></div>
+    </div>
+
+    <div class="card">
+      <h2>Bot connection</h2>
+      <div><span class="dot" id="dot"></span><span id="botState">Checking…</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Groups</h2>
+      <div class="muted">Groups the linked WhatsApp account is in. Nothing is tracked until you switch a group on.</div>
+      <div class="chips" id="chips">
+        <button class="chip active" data-f="all" type="button">All</button>
+        <button class="chip" data-f="mine" type="button">Mine</button>
+        <button class="chip" data-f="tracked" type="button">Tracked</button>
+      </div>
+      <div id="groupList"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://qpyxfakgqdpogmrmhzcz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Yl3eGfXTO9CUfIMjjkGsKA_2gqG_Dl6'; // public key; safe in the browser
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+const TZ = (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+let ME = null, GROUPS = [], FILTER = 'all', SEL = 'all', RANGE = 7, TOKEN = 0;
+
+function el(tag, cls, text){
+  const e = document.createElement(tag);
+  if(cls) e.className = cls;
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function show(view){ $('login').hidden = view !== 'login'; $('app').hidden = view !== 'app'; }
+
+async function enter(session){
+  if(!session){ show('login'); return; }
+  const { data: me, error } = await sb.from('admin_users')
+    .select('email,role,is_active,revoked_at')
+    .eq('auth_user_id', session.user.id).maybeSingle();
+  if(error || !me || !me.is_active || me.revoked_at){
+    await sb.auth.signOut();
+    $('msg').textContent = 'This account does not have dashboard access.';
+    show('login'); return;
+  }
+  ME = me;
+  $('who').textContent = me.email;
+  $('role').textContent = me.role;
+  show('app');
+  refresh();
+}
+
+function refresh(){ loadBot(); loadGroups(); }
+
+async function loadBot(){
+  const b = await sb.from('bot_status')
+    .select('connection_state,last_heartbeat_at,pairing_code').eq('id', 1).maybeSingle();
+  let state = 'disconnected', color = 'var(--bad)', note = '';
+  if(b.data){
+    const age = b.data.last_heartbeat_at ? (Date.now() - new Date(b.data.last_heartbeat_at).getTime()) / 1000 : Infinity;
+    if(age > 180){ state = 'disconnected'; note = ' (no recent heartbeat)'; }
+    else { state = b.data.connection_state; }
+    color = state === 'connected' ? 'var(--ok)' : state === 'disconnected' ? 'var(--bad)' : 'var(--warn)';
+    const pc = b.data.pairing_code;
+    $('pairCard').hidden = !pc;
+    if(pc) $('pairCode').textContent = pc.length === 8 ? pc.slice(0,4) + '-' + pc.slice(4) : pc;
+  } else { $('pairCard').hidden = true; }
+  $('botState').textContent = state.charAt(0).toUpperCase() + state.slice(1) + note;
+}
+
+async function loadGroups(){
+  const { data, error } = await sb.from('groups')
+    .select('id,display_name,observed_member_count,baseline_member_count,tracking_enabled,bot_is_admin,bot_is_owner')
+    .order('display_name');
+  GROUPS = error ? [] : data;
+  $('trackedCount').textContent = GROUPS.filter(g => g.tracking_enabled).length;
+  $('totalCount').textContent = 'of ' + GROUPS.length + ' groups found';
+  renderGroups();
+  buildSelector();
+  loadInsights();
+}
+
+function renderGroups(){
+  const box = $('groupList');
+  box.replaceChildren();
+  const list = GROUPS.filter(g =>
+    FILTER === 'all' ||
+    (FILTER === 'mine' && (g.bot_is_admin || g.bot_is_owner)) ||
+    (FILTER === 'tracked' && g.tracking_enabled));
+  if(!list.length){
+    box.append(el('p', 'muted', GROUPS.length ? 'No groups match this filter.' : 'No groups yet. They appear here once the bot is connected.'));
+    return;
+  }
+  const canEdit = ME && ME.role !== 'viewer';
+  for(const g of list){
+    const row = el('div', 'row');
+    const left = el('div');
+    left.append(el('strong', '', g.display_name));
+    const meta = el('div', 'muted');
+    const n = g.observed_member_count ?? g.baseline_member_count;
+    meta.append((n ?? '–') + ' members ');
+    if(g.bot_is_owner) meta.append(el('span', 'badge', 'Owner'));
+    else if(g.bot_is_admin) meta.append(el('span', 'badge', 'Admin'));
+    left.append(meta);
+    row.append(left);
+    if(canEdit){
+      const btn = el('button', 'sm' + (g.tracking_enabled ? ' on' : ''), g.tracking_enabled ? 'Tracking ✓' : 'Start tracking');
+      btn.type = 'button';
+      btn.addEventListener('click', () => toggle(g, btn));
+      row.append(btn);
+    }
+    box.append(row);
+  }
+}
+
+async function toggle(g, btn){
+  const turningOn = !g.tracking_enabled;
+  if(turningOn && !confirm('Start tracking "' + g.display_name + '"? The bot will record message times and counts, not message text.')) return;
+  if(!turningOn && !confirm('Pause tracking "' + g.display_name + '"? Time while paused counts as a data gap, not inactivity.')) return;
+  btn.disabled = true;
+  const { error } = await sb.from('groups').update({ tracking_enabled: turningOn }).eq('id', g.id);
+  if(error) alert('Could not update this group.');
+  loadGroups();
+}
+
+/* ------------------------------------------------------------ insights */
+function buildSelector(){
+  const tracked = GROUPS.filter(g => g.tracking_enabled);
+  const sel = $('selGroup');
+  if(SEL !== 'all' && !tracked.some(g => g.id === SEL)) SEL = 'all';
+  sel.replaceChildren();
+  const all = el('option', '', tracked.length > 1 ? 'All tracked groups' : 'All tracked groups');
+  all.value = 'all';
+  sel.append(all);
+  for(const g of tracked){ const o = el('option', '', g.display_name); o.value = g.id; sel.append(o); }
+  sel.value = SEL;
+}
+
+async function rpc(fn, args){
+  let r = await sb.rpc(fn, args);
+  if(r.error && args.p_tz && args.p_tz !== 'UTC'){ r = await sb.rpc(fn, { ...args, p_tz: 'UTC' }); }
+  return r;
+}
+
+async function loadInsights(){
+  const my = ++TOKEN;
+  const tracked = GROUPS.filter(g => g.tracking_enabled);
+  $('insightsEmpty').hidden = tracked.length > 0;
+  $('insights').hidden = tracked.length === 0;
+  if(!tracked.length) return;
+
+  const gid = SEL === 'all' ? null : SEL;
+  const ids = gid ? [gid] : tracked.map(g => g.id);
+  const since = new Date(Date.now() - RANGE * 86400000).toISOString();
+  const bucket = RANGE <= 7 ? 1 : 3;
+
+  const [daily, hourly, active, growth, joins, lefts] = await Promise.all([
+    rpc('dashboard_daily',  { p_group: gid, p_days: RANGE, p_tz: TZ }),
+    rpc('dashboard_hourly', { p_group: gid, p_days: RANGE, p_tz: TZ }),
+    sb.rpc('dashboard_active', { p_group: gid }),
+    sb.rpc('dashboard_growth', { p_group: gid, p_days: RANGE, p_bucket_hours: bucket }),
+    sb.from('group_memberships').select('id', { count: 'exact', head: true }).in('group_id', ids).gte('joined_observed_at', since),
+    sb.from('group_memberships').select('id', { count: 'exact', head: true }).in('group_id', ids).gte('left_observed_at', since),
+  ]);
+  if(my !== TOKEN) return;
+
+  const a = (active.data && active.data[0]) || {};
+  const dd = daily.data || [];
+  const totalMsgs = dd.reduce((s, r) => s + r.messages, 0);
+
+  $('stMembers').textContent = a.roster ?? '–';
+  const win = RANGE >= 14 ? { n: a.active_14d, t: '14' } : { n: a.active_7d, t: '7' };
+  $('stActive').textContent = win.n ?? '–';
+  $('stActiveL').textContent = 'Posted in last ' + win.t + ' days';
+  $('stMsgs').textContent = totalMsgs;
+  $('stMsgsL').textContent = 'Messages, last ' + RANGE + ' days';
+  $('stJoin').textContent = (joins.count ?? 0) + ' / ' + (lefts.count ?? 0);
+  $('trackNote').textContent = a.tracking_since
+    ? 'Tracking since ' + new Date(a.tracking_since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+      '. Activity numbers only cover time since then.'
+    : '';
+
+  drawGrowth(growth.data || []);
+  drawDaily(dd);
+  drawHourly(hourly.data || []);
+}
+
+/* ------------------------------------------------------------ charts (plain SVG, no libraries) */
+const W = 640, H = 220, PL = 44, PR = 12, PT = 12, PB = 28;
+const MUTED = '#9a93b3', GRID = '#2a2340', PURPLE = '#8b5cf6';
+
+function niceScale(maxV){
+  const raw = Math.max(maxV, 4) / 4;
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 5, 10].find(m => m * p >= raw) * p;
+  return { step, max: step * 4 };
+}
+function grid(ticksVals, yOf){
+  let s = '';
+  for(const v of ticksVals){
+    const y = yOf(v);
+    s += '<line x1="' + PL + '" x2="' + (W - PR) + '" y1="' + y + '" y2="' + y + '" stroke="' + GRID + '"/>' +
+         '<text x="' + (PL - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="' + MUTED + '" font-size="11">' + Math.round(v) + '</text>';
+  }
+  return s;
+}
+function note(box, text){ box.innerHTML = '<div class="muted" style="padding:14px 0">' + text + '</div>'; }
+
+function barChart(box, labels, values, every){
+  const { step, max } = niceScale(Math.max(...values, 0));
+  const w = W - PL - PR, h = H - PT - PB, n = values.length, bw = w / n;
+  const yOf = (v) => PT + h - (h * v / max);
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + grid([0, step, step * 2, step * 3, max], yOf);
+  values.forEach((v, i) => {
+    const bh = h * v / max;
+    s += '<rect x="' + (PL + i * bw + bw * 0.15) + '" y="' + (PT + h - bh) + '" width="' + (bw * 0.7) + '" height="' + bh + '" rx="2" fill="' + PURPLE + '"/>';
+    if(i % every === 0) s += '<text x="' + (PL + i * bw + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + MUTED + '" font-size="11">' + labels[i] + '</text>';
+  });
+  box.innerHTML = s + '</svg>';
+}
+
+function lineChart(box, pts){
+  const ts = pts.map(p => p.t), vs = pts.map(p => p.v);
+  let lo = Math.min(...vs), hi = Math.max(...vs);
+  if(hi === lo){ lo -= 2; hi += 2; }
+  const pad = (hi - lo) * 0.15;
+  lo = Math.floor(lo - pad); hi = Math.ceil(hi + pad);
+  const t0 = Math.min(...ts), t1 = Math.max(...ts), dt = (t1 - t0) || 1;
+  const w = W - PL - PR, h = H - PT - PB;
+  const xOf = (t) => PL + w * (t - t0) / dt;
+  const yOf = (v) => PT + h - h * (v - lo) / (hi - lo);
+  const ticks = [0, 1, 2, 3, 4].map(i => lo + (hi - lo) * i / 4);
+  const line = pts.map((p, i) => (i ? 'L' : 'M') + xOf(p.t).toFixed(1) + ' ' + yOf(p.v).toFixed(1)).join(' ');
+  const area = line + ' L' + xOf(t1).toFixed(1) + ' ' + (PT + h) + ' L' + xOf(t0).toFixed(1) + ' ' + (PT + h) + ' Z';
+  const short = (t1 - t0) < 2 * 86400000;
+  const fmt = (t) => new Date(t).toLocaleString(undefined, short
+    ? { hour: 'numeric', minute: '2-digit' } : { month: 'short', day: 'numeric' });
+  const last = pts[pts.length - 1];
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img">' + grid(ticks, yOf) +
+    '<path d="' + area + '" fill="' + PURPLE + '" opacity="0.15"/>' +
+    '<path d="' + line + '" fill="none" stroke="' + PURPLE + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<circle cx="' + xOf(last.t) + '" cy="' + yOf(last.v) + '" r="4" fill="#a78bfa"/>' +
+    '<text x="' + (xOf(last.t) - 8) + '" y="' + (yOf(last.v) - 10) + '" text-anchor="end" fill="#ece8f7" font-size="12" font-weight="600">' + last.v + '</text>' +
+    '<text x="' + PL + '" y="' + (H - 8) + '" fill="' + MUTED + '" font-size="11">' + fmt(t0) + '</text>' +
+    '<text x="' + (W - PR) + '" y="' + (H - 8) + '" text-anchor="end" fill="' + MUTED + '" font-size="11">' + fmt(t1) + '</text>';
+  box.innerHTML = s + '</svg>';
+}
+
+function drawGrowth(rows){
+  const box = $('chGrowth');
+  const byGroup = new Map();
+  for(const r of rows){
+    if(!byGroup.has(r.group_id)) byGroup.set(r.group_id, []);
+    byGroup.get(r.group_id).push({ t: new Date(r.bucket).getTime(), v: r.member_count });
+  }
+  if(!byGroup.size){ $('growthNote').textContent = ''; note(box, 'No membership data in this period yet.'); return; }
+  const series = [...byGroup.values()];
+  const times = [...new Set(series.flatMap(s => s.map(p => p.t)))].sort((x, y) => x - y);
+  const idx = series.map(() => 0), cur = series.map(() => null);
+  const pts = [];
+  for(const t of times){
+    series.forEach((s, k) => { while(idx[k] < s.length && s[idx[k]].t <= t){ cur[k] = s[idx[k]].v; idx[k]++; } });
+    if(cur.every(v => v !== null)) pts.push({ t, v: cur.reduce((a, b) => a + b, 0) });
+  }
+  if(pts.length < 2){ $('growthNote').textContent = ''; note(box, 'Not enough data points yet. Check back soon.'); return; }
+  const net = pts[pts.length - 1].v - pts[0].v;
+  $('growthNote').textContent = (net > 0 ? '+' : net < 0 ? '−' : '') + Math.abs(net) + ' members over this period';
+  lineChart(box, pts);
+}
+
+function drawDaily(rows){
+  const box = $('chDaily');
+  if(!rows.length){ note(box, 'No data yet.'); return; }
+  const labels = rows.map(r => {
+    const [y, m, d] = r.day.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return RANGE <= 7 ? dt.toLocaleDateString(undefined, { weekday: 'short' })
+                      : dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  });
+  const every = RANGE <= 7 ? 1 : RANGE <= 14 ? 3 : 6;
+  barChart(box, labels, rows.map(r => r.messages), every);
+}
+
+function drawHourly(rows){
+  const box = $('chHourly');
+  const total = rows.reduce((s, r) => s + r.messages, 0);
+  if(!total){ $('hourNote').textContent = ''; note(box, 'No messages recorded in this period yet.'); return; }
+  const best = rows.reduce((b, r) => r.messages > b.messages ? r : b, rows[0]);
+  const hl = (h) => h === 0 ? '12a' : h < 12 ? h + 'a' : h === 12 ? '12p' : (h - 12) + 'p';
+  $('hourNote').textContent = 'Busiest hour: ' + hl(best.hour) + ' (' + best.messages + ' messages in the last ' + RANGE + ' days)';
+  barChart(box, rows.map(r => hl(r.hour)), rows.map(r => r.messages), 3);
+}
+
+$('selGroup').addEventListener('change', (e) => { SEL = e.target.value; loadInsights(); });
+$('selRange').addEventListener('change', (e) => { RANGE = Number(e.target.value); loadInsights(); });
+
+$('chips').addEventListener('click', (e) => {
+  const f = e.target.dataset.f;
+  if(!f) return;
+  FILTER = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.f === f));
+  renderGroups();
+});
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('msg').textContent = '';
+  $('go').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pw').value });
+  $('go').disabled = false;
+  if(error){ $('msg').textContent = 'Wrong email or password.'; }
+  $('pw').value = '';
+});
+
+$('out').addEventListener('click', () => sb.auth.signOut());
+
+sb.auth.onAuthStateChange((event, session) => {
+  if(event === 'SIGNED_OUT'){ show('login'); }
+  else if(event === 'INITIAL_SESSION' || event === 'SIGNED_IN'){ setTimeout(() => enter(session), 0); }
+});
+
+setInterval(() => { if(!$('app').hidden) refresh(); }, 120000);
+</script>
+</body>
+</html>

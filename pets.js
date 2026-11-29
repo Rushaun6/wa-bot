@@ -123,7 +123,7 @@ const mult = lvl => LVL_MULT[Math.max(0, Math.min(3, lvl || 0))];
 const money = n => '$' + Math.floor(n).toLocaleString('en-US');
 
 // ---- a user's pets (u.pets = [{id,lvl}], u.equipped = [id], u.rebirths)
-const slots = u => BASE_SLOTS + (u.rebirths || 0);
+const slots = u => BASE_SLOTS + (u.rebirths || 0) + (u.bonusSlots || 0);
 const owned = (u, id) => (u.pets || []).find(p => p.id === id);
 const isAway = (u, id) => Date.now() < ((u.away && u.away[id]) || 0); // on an expedition or recovering: its income and abilities pause
 const equipped = u => (u.equipped || []).map(id => { const o = owned(u, id), pet = BY_ID[id]; return o && pet && !isAway(u, id) ? { pet, lvl: o.lvl || 0 } : null; }).filter(Boolean);

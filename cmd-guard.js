@@ -17,7 +17,7 @@ module.exports = {
     def('statuskick', { g: true, ba: true, b: true, usage: ['statuskick on', 'statuskick off'] }, c => {
       const g = db.group(c.chat), arg = (c.args[0] || '').toLowerCase();
       if (arg === 'on' || arg === 'off') { g.kickStatus = arg === 'on'; db.save(); }
-      c.reply(`🚫 *STATUS KICK*\n\nStatus: ${g.kickStatus ? '🟢 ON' : '🔴 OFF'}\n\nWhen ON, a member who posts a group status is deleted, kicked and blacklisted right away. Group admins and bot admins are exempt.\n\n${P}statuskick on  •  ${P}statuskick off`);
+      c.reply(`🚫 *status kick* ${g.kickStatus ? '🟢 on' : '🔴 off'}`);
     });
 
     // kick one number from EVERY group the bot is admin in (the number does not need to be in the current group)
@@ -54,7 +54,7 @@ module.exports = {
     def('linkkick', { g: true, ba: true, b: true, usage: ['linkkick on', 'linkkick off'] }, c => {
       const g = db.group(c.chat), arg = (c.args[0] || '').toLowerCase();
       if (arg === 'on' || arg === 'off') { g.kickLink = arg === 'on'; db.save(); }
-      c.reply(`🔗 *LINK KICK*\n\nStatus: ${g.kickLink ? '🟢 ON' : '🔴 OFF'}\n\nWhen ON, a member who posts a link has it deleted and is kicked right away. Group admins and bot admins are exempt.\n\n${P}linkkick on  •  ${P}linkkick off`);
+      c.reply(`🔗 *link kick* ${g.kickLink ? '🟢 on' : '🔴 off'}`);
     });
 
     def('unbl', { ba: true, usage: ['unbl 18761234567'] }, c => {

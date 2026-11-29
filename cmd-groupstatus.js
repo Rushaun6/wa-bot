@@ -7,7 +7,7 @@ module.exports = {
     def('groupstatus', { g: true, a: true, b: true, usage: ['groupstatus on', 'groupstatus off'] }, c => {
       const g = db.group(c.chat), arg = (c.args[0] || '').toLowerCase();
       if (arg === 'on' || arg === 'off') { g.autodelStatus = arg === 'on'; db.save(); }
-      c.reply(`🧹 *GROUP STATUS AUTO-DELETE*\n\nStatus: ${g.autodelStatus ? '🟢 ON' : '🔴 OFF'}\n\nWhen ON, group status posts from members are deleted automatically. Group admins are exempt.\n\n${P}groupstatus on  •  ${P}groupstatus off`);
+      c.reply(`🧹 *group status delete* ${g.autodelStatus ? '🟢 on' : '🔴 off'}`);
     });
   },
 };

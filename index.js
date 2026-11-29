@@ -167,6 +167,7 @@ async function handle(sock, msg) {
   try {
     for (const r of trackChanges(before, c0.cat, cmd)) await reply(r.text, [r.n + '@s.whatsapp.net']).catch(() => {});
   } catch (e) { console.error('audit failed:', e?.message || e); }
+  for (const h of botState.cmdHooks || []) Promise.resolve().then(() => h({ sock, chat, sender, cmd, cat: c0.cat, before, reply })).catch(e => console.error('cmd hook failed:', e?.message || e)); // XP / story (cmd-journey.js)
 }
 
 // ---------- connection ----------

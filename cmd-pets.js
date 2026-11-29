@@ -225,7 +225,7 @@ module.exports = {
           v.wallet -= amt; u.wallet += amt; db.save();
           text = `🐦 *PIGEON HEIST*\n\n${tag(me)}'s pigeon swooped in and stole *${m(amt)}* from ${tag(p)}!`;
         }
-        await sock.sendMessage(meta.id, { text, mentions: [me.id, p.id] }).catch(() => {});
+        if (process.env.HEIST_ANNOUNCE === '1') await sock.sendMessage(meta.id, { text, mentions: [me.id, p.id] }).catch(() => {});
         await sleep(1500);
       }
     };
@@ -273,7 +273,7 @@ module.exports = {
           }
           if (!hit) continue;
           db.save();
-          await sock.sendMessage(meta.id, { text: `🕵️ *HEIST*\n\n@${n} quietly skimmed *${m(total)}* from *${hit}* member${hit > 1 ? 's' : ''}!`, mentions: [me.id] }).catch(() => {});
+          if (process.env.HEIST_ANNOUNCE === '1') await sock.sendMessage(meta.id, { text: `🕵️ *HEIST*\n\n@${n} quietly skimmed *${m(total)}* from *${hit}* member${hit > 1 ? 's' : ''}!`, mentions: [me.id] }).catch(() => {});
           await sleep(1500);
         }
       }

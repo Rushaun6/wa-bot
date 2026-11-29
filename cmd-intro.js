@@ -35,7 +35,7 @@ module.exports = {
       const g = db.group(c.chat), arg = (c.args[0] || '').toLowerCase();
       if (arg === 'on' || arg === 'off') { g.intro = arg === 'on'; db.save(); }
       if (arg === 'test') return c.reply(message([c.senderJid]), [c.senderJid]);
-      c.reply(`👋 *INTRO WELCOME*\n\nStatus: ${g.intro ? '🟢 ON' : '🔴 OFF'}\n\nWhen ON, new members are told to introduce themselves with a *pic, name and age*. If several people join within 5 seconds, they all get one message.\n\n${P}intro on  •  ${P}intro off  •  ${P}intro test`);
+      c.reply(`👋 *intro* ${g.intro ? '🟢 on' : '🔴 off'}`);
     });
     module.exports._test = { onUpdate, pending, message };
   },

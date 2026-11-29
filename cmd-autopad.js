@@ -48,7 +48,7 @@ module.exports = {
         if (u.wallet < COST) return c.reply(`${T}\n\n⚠️ It costs *${m(COST)}* from your wallet. You have *${m(u.wallet)}*.`);
         u.wallet -= COST; u.autoPadUntil = now + HOURS * 3600000; delete u.autoPadWarned;
         const locked = autoPad(u); db.save();
-        return c.reply(`${T} 🟢 *ON*\n\n💸 Paid *${m(COST)}*\n⏳ Active for *${HOURS} hours*\n${locked ? '🔒 Locked you right now.' : `🔒 Your padlock is still on (${left(u.padlock - now)} left). I'll replace it when it runs out.`}\n🎒 Padlocks in stock: *${IT.count(u, 'padlock')}*\n\nEvery time your lock is missing I use one padlock from your inventory. If you run out, it stops working.`);
+        return c.reply(`${T} 🟢 *ON*\n\n💸 Paid *${m(COST)}*\n⏳ Active for *${HOURS} hours*\n${locked ? '🔒 Locked you right now.' : `🔒 Your padlock is still on (${left(u.padlock - now)} left). I'll replace it when it runs out.`}\n🎒 Padlocks in stock: *${IT.count(u, 'padlock')}*`);
       }
       if (arg === 'off') {
         if (!on) return c.reply(`${T}\n\nIt isn't on.`);
